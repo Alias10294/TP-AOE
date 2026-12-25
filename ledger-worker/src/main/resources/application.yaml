@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: ledger-worker
+  main:
+    web-application-type: none
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ordersdb}
+    username: ${DB_USER:orders}
+    password: ${DB_PASSWORD:local-dev-password}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_GROUP_ID:ledger-workers}
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      max-poll-records: 20
+    listener:
+      ack-mode: manual_immediate
+      concurrency: 1
+app:
+  kafka:
+    topic: ${KAFKA_TOPIC:orders.created}
+    group-id: ${KAFKA_GROUP_ID:ledger-workers}
+  worker:
+    delay-ms: ${WORKER_DELAY_MS:150}
+    id: ${WORKER_ID:${HOSTNAME:local-worker}}
