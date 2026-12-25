@@ -1,3 +1,6 @@
 target/
 .git/
 .idea/
+**/*:Zone.Identifier
+**/*:Zone.Identifier:$DATA
+*.iml

@@ -1,0 +1,24 @@
+# Metadata produced by Windows downloads copied into WSL
+*:Zone.Identifier
+*:Zone.Identifier:$DATA
+
+# Maven build outputs
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Python test caches
+__pycache__/
+*.py[cod]
+
+# OS-generated files
+Thumbs.db
+.DS_Store
