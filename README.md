@@ -23,3 +23,6 @@ docker compose down
 ```
 
 Les valeurs de configuration de développement sont définies par défaut dans `compose.yaml`. Les preuves de fonctionnement et les explications techniques figurent dans les comptes rendus.
+
+## Auteur(s)
+- Florian Verzele
