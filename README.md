@@ -8,6 +8,7 @@ TP de mise en œuvre d'une architecture Java, PostgreSQL et Kafka, puis de son d
 - [Étape 2, partie 1 — Préparation et conteneurisation des services](docs/etape2-partie1.md)
 - [Étape 2, partie 2 — Déploiement sur Kubernetes](docs/etape2-partie2.md)
 - [Étape 2, partie 3 — Scalabilité et mesures](docs/etape2-partie3.md)
+- [Étape 2, partie 4 — Questions de réflexion](docs/etape2-partie4.md)
 
 ## Vérification locale
 
