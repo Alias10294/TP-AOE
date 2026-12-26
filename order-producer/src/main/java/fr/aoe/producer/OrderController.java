@@ -6,16 +6,19 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/orders")
-public class OrderController {
-    private final OrderService service;
+public class OrderController
+{
+  private final OrderService service;
 
-    public OrderController(OrderService service) {
-        this.service = service;
-    }
+  public OrderController(OrderService service)
+  {
+    this.service = service;
+  }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public OrderCreatedEvent create(@Valid @RequestBody CreateOrderRequest request) {
-        return service.create(request);
-    }
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  public OrderCreatedEvent create(@Valid @RequestBody CreateOrderRequest request)
+  {
+    return service.create(request);
+  }
 }

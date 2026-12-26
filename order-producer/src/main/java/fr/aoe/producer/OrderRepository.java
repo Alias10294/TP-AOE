@@ -7,19 +7,22 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
-public class OrderRepository {
-    private final JdbcTemplate jdbc;
+public class OrderRepository
+{
+  private final JdbcTemplate jdbc;
 
-    public OrderRepository(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
-    }
+  public OrderRepository(JdbcTemplate jdbc)
+  {
+    this.jdbc = jdbc;
+  }
 
-    @Transactional
-    public void insert(OrderCreatedEvent order) {
-        jdbc.update("""
-                INSERT INTO orders (order_id, customer_id, amount, created_at)
-                VALUES (?, ?, ?, ?)
-                """, order.orderId(), order.customerId(), order.amount(),
-                OffsetDateTime.ofInstant(order.createdAt(), ZoneOffset.UTC));
-    }
+  @Transactional
+  public void insert(OrderCreatedEvent order)
+  {
+    jdbc.update("""
+        INSERT INTO orders (order_id, customer_id, amount, created_at)
+        VALUES (?, ?, ?, ?)
+        """, order.orderId(), order.customerId(), order.amount(),
+        OffsetDateTime.ofInstant(order.createdAt(), ZoneOffset.UTC));
+  }
 }

@@ -26,7 +26,7 @@ def murmur2(data: bytes) -> int:
     h = (0x9747b28c ^ len(data)) & mask
     i = 0
     while i + 4 <= len(data):
-        k = int.from_bytes(data[i:i+4], "little")
+        k = int.from_bytes(data[i:i + 4], "little")
         k = (k * m) & mask
         k ^= k >> 24
         k = (k * m) & mask
@@ -111,18 +111,25 @@ class Cluster:
         self.base = ["kubectl", "--context", context, "-n", "event-scale-tp"]
 
     def run(self, *args, timeout=45):
-        result = subprocess.run(self.base + list(args), text=True, capture_output=True,
-                                timeout=timeout)
+        result = subprocess.run(
+            self.base + list(args),
+            text=True,
+            capture_output=True,
+            timeout=timeout
+        )
         if result.returncode:
             raise RuntimeError(f"kubectl {' '.join(args[:4])}: {result.stderr.strip()[:500]}")
         return result.stdout.strip()
 
     def kafka(self, *args):
-        return self.run("exec", "kafka-0", "-c", "kafka", "--", "env",
-                        "KAFKA_HEAP_OPTS=-Xms32m -Xmx192m",
-                        "/opt/kafka/bin/kafka-consumer-groups.sh",
-                        "--bootstrap-server", "kafka:9092", "--describe", "--group", GROUP,
-                        *args)
+        return self.run(
+            "exec", "kafka-0", "-c", "kafka", "--", "env",
+            "KAFKA_HEAP_OPTS=-Xms32m -Xmx192m",
+            "/opt/kafka/bin/kafka-consumer-groups.sh",
+            "--bootstrap-server", "kafka:9092",
+            "--describe", "--group", GROUP,
+            *args
+        )
 
     def members(self):
         raw = self.kafka("--members", "--verbose")
@@ -135,18 +142,25 @@ class Cluster:
     def scale(self, n, wait=True):
         self.run("scale", "deployment/ledger-worker", f"--replicas={n}")
         if wait:
-            self.run("rollout", "status", "deployment/ledger-worker", "--timeout=300s",
-                     timeout=320)
+            self.run(
+                "rollout", "status", "deployment/ledger-worker",
+                "--timeout=300s", timeout=320
+            )
 
     def sql(self, query):
-        return self.run("exec", "postgres-0", "--", "sh", "-c",
-                        'psql -v ON_ERROR_STOP=1 -At -F "|" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$1"',
-                        "sh", query)
+        return self.run(
+            "exec", "postgres-0", "--", "sh", "-c",
+            'psql -v ON_ERROR_STOP=1 -At -F "|" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$1"',
+            "sh", query
+        )
 
     def preflight(self, autoscale):
         cm = json.loads(self.run("get", "configmap", "app-config", "-o", "json"))["data"]
-        if (cm.get("KAFKA_TOPIC"), cm.get("KAFKA_GROUP_ID"), cm.get("WORKER_DELAY_MS")) != (
-                TOPIC, GROUP, "150"):
+        if (
+            cm.get("KAFKA_TOPIC"),
+            cm.get("KAFKA_GROUP_ID"),
+            cm.get("WORKER_DELAY_MS")
+        ) != (TOPIC, GROUP, "150"):
             raise RuntimeError("Expected orders.created, ledger-workers and WORKER_DELAY_MS=150")
         hpas = json.loads(self.run("get", "hpa", "-o", "json"))["items"]
         has_hpa = any(h["spec"]["scaleTargetRef"]["name"] == "ledger-worker" for h in hpas)
@@ -162,8 +176,12 @@ class Cluster:
                 offsets_raw = self.kafka("--offsets")
                 rows = parse_offsets(offsets_raw)
                 c, end, _, _ = totals(rows)
-                if (len(members) == n and sum(count for _, count in members) == PARTITIONS
-                        and self.deployment() == (n, n) and c == end):
+                if (
+                    len(members) == n
+                    and sum(count for _, count in members) == PARTITIONS
+                    and self.deployment() == (n, n)
+                    and c == end
+                ):
                     return rows, raw
             except (ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
                 error = str(exc)
@@ -173,13 +191,27 @@ class Cluster:
 
 def validate_url(url):
     u = urllib.parse.urlsplit(url)
-    if u.scheme != "http" or u.hostname not in ("localhost", "127.0.0.1", "::1") or u.path not in ("", "/") or u.username or u.query or u.fragment:
+    if (
+        u.scheme != "http"
+        or u.hostname not in ("localhost", "127.0.0.1", "::1")
+        or u.path not in ("", "/")
+        or u.username
+        or u.query
+        or u.fragment
+    ):
         raise ValueError("Use a local HTTP port-forward only (e.g. http://127.0.0.1:8080)")
     return url.rstrip("/")
 
 
 class Load:
-    def __init__(self, url, keys, count, parallelism, rate):
+    def __init__(
+        self,
+        url,
+        keys,
+        count,
+        parallelism,
+        rate
+    ):
         self.url, self.keys, self.count = url, keys, count
         self.parallelism, self.rate = parallelism, rate
         self.lock = threading.Lock()
@@ -192,8 +224,11 @@ class Load:
         with self.lock:
             self.submitted += 1
         data = json.dumps({"customerId": self.keys[i % len(self.keys)], "amount": 10.25}).encode()
-        request = urllib.request.Request(self.url + "/orders", data=data,
-                                         headers={"Content-Type": "application/json"})
+        request = urllib.request.Request(
+            self.url + "/orders",
+            data=data,
+            headers={"Content-Type": "application/json"}
+        )
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 if response.status != 201:
@@ -221,8 +256,11 @@ class Load:
                     if self.rate and self.stop.wait(max(0, start + i / self.rate - time.monotonic())):
                         break
                     while len(pending) >= 2 * self.parallelism and not self.stop.is_set():
-                        _, pending = concurrent.futures.wait(pending, timeout=0.1,
-                            return_when=concurrent.futures.FIRST_COMPLETED)
+                        _, pending = concurrent.futures.wait(
+                            pending,
+                            timeout=0.1,
+                            return_when=concurrent.futures.FIRST_COMPLETED
+                        )
                     if self.stop.is_set():
                         break
                     pending.add(pool.submit(self.send, i))
@@ -245,31 +283,53 @@ def csv_row(elapsed, phase, load, rows, baseline, replicas):
     if c < bc or e < be:
         raise ValueError("Offsets decreased during run: topic/group reset or retention")
     submitted, accepted, _ = load.counters()
-    return dict(elapsed_s=round(elapsed, 3), phase=phase, submitted=submitted,
-                acknowledged=accepted, published=e-be, committed=c-bc,
-                lag=sum(lags), assigned_consumers=len({r[3] for r in rows.values() if r[3]}),
-                desired_replicas=replicas[0], ready_replicas=replicas[1],
-                estimated_partitions=estimated, **{f"lag_p{p}": l for p, l in enumerate(lags)})
+    return dict(
+        elapsed_s=round(elapsed, 3),
+        phase=phase,
+        submitted=submitted,
+        acknowledged=accepted,
+        published=e - be,
+        committed=c - bc,
+        lag=sum(lags),
+        assigned_consumers=len({r[3] for r in rows.values() if r[3]}),
+        desired_replicas=replicas[0],
+        ready_replicas=replicas[1],
+        estimated_partitions=estimated,
+        **{f"lag_p{p}": l for p, l in enumerate(lags)}
+    )
 
 
 def summarize(samples, count, send_seconds):
     final = samples[-1]
     finished = final["elapsed_s"]
-    full = next((r for r in samples if r["published"] == count and
-                 r["elapsed_s"] >= send_seconds and r["lag"] > 0), None)
+    full = next(
+        (
+            r for r in samples
+            if r["published"] == count
+            and r["elapsed_s"] >= send_seconds
+            and r["lag"] > 0
+        ),
+        None
+    )
     drain_rate = None
     if full and finished > full["elapsed_s"]:
-        drain_rate = round((final["committed"] - full["committed"]) /
-                           (finished - full["elapsed_s"]), 2)
-    return dict(count=count, send_seconds=round(send_seconds, 2),
-                input_rate=round(count / max(send_seconds, .001), 2),
-                peak_lag=max(r["lag"] for r in samples),
-                total_seconds=round(finished, 2),
-                drain_seconds=round(max(0, finished-send_seconds), 2),
-                effective_rate=round(count / max(finished, .001), 2),
-                drain_rate=drain_rate,
-                max_assigned_consumers=max(r["assigned_consumers"] for r in samples),
-                max_ready_replicas=max(r["ready_replicas"] for r in samples))
+        drain_rate = round(
+            (final["committed"] - full["committed"]) /
+            (finished - full["elapsed_s"]),
+            2
+        )
+    return dict(
+        count=count,
+        send_seconds=round(send_seconds, 2),
+        input_rate=round(count / max(send_seconds, .001), 2),
+        peak_lag=max(r["lag"] for r in samples),
+        total_seconds=round(finished, 2),
+        drain_seconds=round(max(0, finished - send_seconds), 2),
+        effective_rate=round(count / max(finished, .001), 2),
+        drain_rate=drain_rate,
+        max_assigned_consumers=max(r["assigned_consumers"] for r in samples),
+        max_ready_replicas=max(r["ready_replicas"] for r in samples)
+    )
 
 
 def experiment(args):
@@ -279,7 +339,10 @@ def experiment(args):
         if r.status != 200 or json.loads(r.read()).get("status") != "UP":
             raise RuntimeError("Producer health is not UP")
     autoscale = args.mode == "autoscale"
-    n = args.replicas if args.mode == "burst" else (args.from_replicas if args.mode == "scale-down" else 1)
+    n = (
+        args.replicas if args.mode == "burst"
+        else (args.from_replicas if args.mode == "scale-down" else 1)
+    )
     rate = args.rate if args.mode == "scale-down" else None
     count = round(rate * args.duration) if rate else args.count
     if not 1 <= count <= 10000:
@@ -321,7 +384,11 @@ def experiment(args):
             next_poll = start
             while time.monotonic() - start < args.timeout:
                 elapsed = time.monotonic() - start
-                if args.mode == "scale-down" and scale_time is None and elapsed >= args.scale_after:
+                if (
+                    args.mode == "scale-down"
+                    and scale_time is None
+                    and elapsed >= args.scale_after
+                ):
                     cluster.scale(1, wait=False)
                     scale_time = time.monotonic() - start
                     print(f"=== SCALE-DOWN {n} -> 1 at {scale_time:.1f} s ===", flush=True)
@@ -333,17 +400,23 @@ def experiment(args):
                     rows = parse_offsets(raw)
                     replicas = cluster.deployment()
                     elapsed = time.monotonic() - start
-                    phase = "drain" if load.done.is_set() else (
-                        "before-scale" if args.mode == "scale-down" and scale_time is None
-                        else "after-scale" if args.mode == "scale-down" else "load")
+                    phase = (
+                        "drain" if load.done.is_set() else (
+                            "before-scale" if args.mode == "scale-down" and scale_time is None
+                            else "after-scale" if args.mode == "scale-down" else "load"
+                        )
+                    )
                     sample = csv_row(elapsed, phase, load, rows, baseline, replicas)
                     samples.append(sample)
                     writer.writerow(sample)
                     f.flush()
                     raw_final = raw
-                    print(f'{elapsed:8.1f} | {phase:14} | {sample["acknowledged"]:8} | '
-                          f'{sample["published"]:9} | {sample["committed"]:9} | {sample["lag"]:4} | '
-                          f'{replicas[1]}/{replicas[0]}', flush=True)
+                    print(
+                        f'{elapsed:8.1f} | {phase:14} | {sample["acknowledged"]:8} | '
+                        f'{sample["published"]:9} | {sample["committed"]:9} | {sample["lag"]:4} | '
+                        f'{replicas[1]}/{replicas[0]}',
+                        flush=True
+                    )
                 except (ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
                     print(f"Sample unavailable (will retry): {exc}", flush=True)
                     next_poll = time.monotonic() + args.interval
@@ -364,10 +437,16 @@ def experiment(args):
         (folder / "offsets-final.txt").write_text(raw_final + "\n")
         # No SQL data is deleted; the unique customer prefix isolates this run.
         where = "customer_id LIKE '" + prefix + "%'"
-        counts = cluster.sql(f"SELECT (SELECT count(*) FROM orders WHERE {where}), "
-                             f"(SELECT count(*) FROM ledger_entries WHERE {where})").split("|")
-        by_worker = cluster.sql(f"SELECT worker_id, count(*) FROM ledger_entries WHERE {where} GROUP BY worker_id ORDER BY worker_id")
-        by_partition = cluster.sql(f"SELECT kafka_partition, count(*) FROM ledger_entries WHERE {where} GROUP BY kafka_partition ORDER BY kafka_partition")
+        counts = cluster.sql(
+            f"SELECT (SELECT count(*) FROM orders WHERE {where}), "
+            f"(SELECT count(*) FROM ledger_entries WHERE {where})"
+        ).split("|")
+        by_worker = cluster.sql(
+            f"SELECT worker_id, count(*) FROM ledger_entries WHERE {where} GROUP BY worker_id ORDER BY worker_id"
+        )
+        by_partition = cluster.sql(
+            f"SELECT kafka_partition, count(*) FROM ledger_entries WHERE {where} GROUP BY kafka_partition ORDER BY kafka_partition"
+        )
         (folder / "workers.txt").write_text(by_worker + "\n")
         (folder / "partitions.txt").write_text(by_partition + "\n")
         if counts != [str(count), str(count)]:
@@ -378,27 +457,44 @@ def experiment(args):
         _, members_after = cluster.wait_idle(final_n, timeout=300)
         (folder / "members-after.txt").write_text(members_after + "\n")
         (folder / "pods-after.txt").write_text(cluster.run("get", "pods", "-l", "app=ledger-worker", "-o", "wide") + "\n")
-        metrics = summarize(samples, count, load.end-start)
-        summary = dict(status="pass", mode=args.mode, run=run_name, initial_replicas=n,
-                       final_replicas=final_n, customer_prefix=prefix, workers=by_worker,
-                       partitions=by_partition, scale_down_at_s=None if scale_time is None else round(scale_time, 2),
-                       target_input_rate=rate, **metrics)
+        metrics = summarize(samples, count, load.end - start)
+        summary = dict(
+            status="pass",
+            mode=args.mode,
+            run=run_name,
+            initial_replicas=n,
+            final_replicas=final_n,
+            customer_prefix=prefix,
+            workers=by_worker,
+            partitions=by_partition,
+            scale_down_at_s=None if scale_time is None else round(scale_time, 2),
+            target_input_rate=rate,
+            **metrics
+        )
         if args.mode == "scale-down":
             before = [r["lag"] for r in samples if r["phase"] in ("baseline", "before-scale")]
-            after = [r["lag"] for r in samples if r["phase"] == "after-scale" and
-                     r["ready_replicas"] == r["desired_replicas"] == 1]
+            after = [
+                r["lag"] for r in samples
+                if r["phase"] == "after-scale"
+                and r["ready_replicas"] == r["desired_replicas"] == 1
+            ]
             summary["peak_lag_before_scale"] = max(before)
             summary["peak_lag_after_scale_while_sending_one_ready"] = max(after, default=None)
         (folder / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         print("\n=== PASS ===")
         print(f"Orders / ledger entries: {counts[0]} / {counts[1]}")
-        for key in ["send_seconds", "input_rate", "peak_lag", "total_seconds",
-                    "drain_seconds", "effective_rate", "drain_rate",
-                    "max_assigned_consumers", "max_ready_replicas"]:
+        for key in [
+            "send_seconds", "input_rate", "peak_lag", "total_seconds",
+            "drain_seconds", "effective_rate", "drain_rate",
+            "max_assigned_consumers", "max_ready_replicas"
+        ]:
             print(f"{key}: {summary[key]}")
         if args.mode == "scale-down":
-            for key in ("scale_down_at_s", "peak_lag_before_scale",
-                        "peak_lag_after_scale_while_sending_one_ready"):
+            for key in (
+                "scale_down_at_s",
+                "peak_lag_before_scale",
+                "peak_lag_after_scale_while_sending_one_ready"
+            ):
                 print(f"{key}: {summary[key]}")
         print("\nRows per worker (worker_id | count):\n" + by_worker)
         print("\nRows per partition (partition | count):\n" + by_partition)
@@ -408,8 +504,17 @@ def experiment(args):
         load.stop.set()
         load.thread.join()
         _, accepted, errors = load.counters()
-        (folder / "failure.json").write_text(json.dumps(dict(status="failed", error=str(exc),
-                                                           acknowledged=accepted, http_errors=errors), indent=2) + "\n")
+        (folder / "failure.json").write_text(
+            json.dumps(
+                dict(
+                    status="failed",
+                    error=str(exc),
+                    acknowledged=accepted,
+                    http_errors=errors
+                ),
+                indent=2
+            ) + "\n"
+        )
         print(f"Partial results (not a valid measurement): {folder}", flush=True)
         raise
 
@@ -423,9 +528,11 @@ def report(args):
     header = "| Scenario | Replicas (start/end) | Orders | Input (s) | Input msg/s | Peak lag | Total (s) | Drain (s) | Effective msg/s | Drain msg/s | Active consumers (max) |"
     lines = [header, "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for r in sorted(runs, key=lambda x: (x["mode"], x["initial_replicas"], x["run"])):
-        lines.append(f'| [{r["run"]}]({r["run"]}/summary.json) | {r["initial_replicas"]}/{r["final_replicas"]} | '
-                     f'{r["count"]} | {r["send_seconds"]} | {r["input_rate"]} | {r["peak_lag"]} | {r["total_seconds"]} | '
-                     f'{r["drain_seconds"]} | {r["effective_rate"]} | {r["drain_rate"] if r["drain_rate"] is not None else "n/a"} | {r["max_assigned_consumers"]} |')
+        lines.append(
+            f'| [{r["run"]}]({r["run"]}/summary.json) | {r["initial_replicas"]}/{r["final_replicas"]} | '
+            f'{r["count"]} | {r["send_seconds"]} | {r["input_rate"]} | {r["peak_lag"]} | {r["total_seconds"]} | '
+            f'{r["drain_seconds"]} | {r["effective_rate"]} | {r["drain_rate"] if r["drain_rate"] is not None else "n/a"} | {r["max_assigned_consumers"]} |'
+        )
     result = "# Measured benchmark results\n\n" + "\n".join(lines) + "\n"
     (folder / "comparison.md").write_text(result)
     print(result)
@@ -459,7 +566,11 @@ def main():
     else:
         if not 1 <= args.parallelism <= 64 or not 1 <= args.interval <= 60 or args.timeout <= 0:
             parser.error("Invalid parallelism, interval or timeout")
-        if args.mode == "scale-down" and not (math.isfinite(args.rate) and 0 < args.rate <= 100 and args.duration > 0):
+        if args.mode == "scale-down" and not (
+            math.isfinite(args.rate)
+            and 0 < args.rate <= 100
+            and args.duration > 0
+        ):
             parser.error("Invalid rate/duration")
         experiment(args)
 

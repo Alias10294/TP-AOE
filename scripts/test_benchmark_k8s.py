@@ -1,7 +1,16 @@
 """Offline unit tests for the benchmark parser and measurements."""
 import unittest
-from benchmark_k8s import (GROUP, TOPIC, keys_for, murmur2, parse_members,
-                           parse_offsets, totals, summarize, validate_url)
+from benchmark_k8s import (
+    GROUP,
+    TOPIC,
+    keys_for,
+    murmur2,
+    parse_members,
+    parse_offsets,
+    totals,
+    summarize,
+    validate_url
+)
 
 
 class BenchmarkTest(unittest.TestCase):
@@ -9,8 +18,10 @@ class BenchmarkTest(unittest.TestCase):
         self.assertEqual(murmur2(b""), 275646681)
         keys = keys_for("bench-test-")
         self.assertEqual(len(set(keys)), 36)
-        self.assertEqual([(murmur2(k.encode()) & 0x7fffffff) % 6 for k in keys],
-                         list(range(6)) * 6)
+        self.assertEqual(
+            [(murmur2(k.encode()) & 0x7fffffff) % 6 for k in keys],
+            list(range(6)) * 6
+        )
 
     def test_offsets(self):
         text = f"""
@@ -43,9 +54,18 @@ worker-c /10.0.0.3 client-c 1 orders.created(1)
 
     def test_summary(self):
         samples = [
-            dict(elapsed_s=0, published=0, committed=0, lag=0, assigned_consumers=1, ready_replicas=1),
-            dict(elapsed_s=5, published=100, committed=20, lag=80, assigned_consumers=1, ready_replicas=1),
-            dict(elapsed_s=15, published=100, committed=100, lag=0, assigned_consumers=1, ready_replicas=1),
+            dict(
+                elapsed_s=0, published=0, committed=0, lag=0,
+                assigned_consumers=1, ready_replicas=1
+            ),
+            dict(
+                elapsed_s=5, published=100, committed=20, lag=80,
+                assigned_consumers=1, ready_replicas=1
+            ),
+            dict(
+                elapsed_s=15, published=100, committed=100, lag=0,
+                assigned_consumers=1, ready_replicas=1
+            ),
         ]
         s = summarize(samples, 100, 4)
         self.assertEqual(s["peak_lag"], 80)

@@ -14,21 +14,31 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def compose(*args, stdin=None):
     return subprocess.run(
-        ["docker", "compose", *args], cwd=ROOT, input=stdin,
-        text=True, capture_output=True, check=True, timeout=60
+        ["docker", "compose", *args],
+        cwd=ROOT,
+        input=stdin,
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=60
     ).stdout.strip()
 
 
 def sql(query):
-    return compose("exec", "-T", "postgres", "sh", "-c",
-                   'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "$1"',
-                   "sh", query)
+    return compose(
+        "exec", "-T", "postgres", "sh", "-c",
+        'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "$1"',
+        "sh", query
+    )
 
 
 def http(base, path, body=None):
     data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(base + path, data=data,
-                                    headers={"Content-Type": "application/json"})
+    request = urllib.request.Request(
+        base + path,
+        data=data,
+        headers={"Content-Type": "application/json"}
+    )
     try:
         with urllib.request.urlopen(request, timeout=25) as response:
             return response.status, json.loads(response.read())
@@ -50,9 +60,12 @@ def wait_for(predicate, description, timeout=120):
 
 
 def group_offsets(group):
-    output = compose("exec", "-T", "kafka",
-                     "/opt/kafka/bin/kafka-consumer-groups.sh",
-                     "--bootstrap-server", "kafka:9092", "--describe", "--group", group)
+    output = compose(
+        "exec", "-T", "kafka",
+        "/opt/kafka/bin/kafka-consumer-groups.sh",
+        "--bootstrap-server", "kafka:9092",
+        "--describe", "--group", group
+    )
     rows = [r.split() for r in output.splitlines()]
     rows = [r for r in rows if len(r) >= 6 and r[0] == group and r[1] == "orders.created"]
     if len(rows) != 6:
@@ -96,8 +109,10 @@ def main():
     ids = ", ".join("'" + str(uuid.UUID(e["orderId"])) + "'" for e in events)
     condition = f"order_id IN ({ids})"
     assert sql(f"SELECT count(*) FROM orders WHERE {condition}") == "3"
-    wait_for(lambda: sql(f"SELECT count(*) FROM ledger_entries WHERE {condition}") == "3",
-             "all three orders processed")
+    wait_for(
+        lambda: sql(f"SELECT count(*) FROM ledger_entries WHERE {condition}") == "3",
+        "all three orders processed"
+    )
     print("OK: three orders persisted and three ledger entries processed")
 
     def snapshot():
@@ -112,10 +127,12 @@ def main():
     initial_rows = snapshot()
 
     duplicate = events[0]
-    compose("exec", "-T", "kafka", "/opt/kafka/bin/kafka-console-producer.sh",
-            "--bootstrap-server", "kafka:9092", "--topic", "orders.created",
-            "--property", "parse.key=true", "--property", "key.separator=|",
-            stdin=customer + "|" + json.dumps(duplicate) + "\n")
+    compose(
+        "exec", "-T", "kafka", "/opt/kafka/bin/kafka-console-producer.sh",
+        "--bootstrap-server", "kafka:9092", "--topic", "orders.created",
+        "--property", "parse.key=true", "--property", "key.separator=|",
+        stdin=customer + "|" + json.dumps(duplicate) + "\n"
+    )
 
     def replay_consumed():
         after = drained()

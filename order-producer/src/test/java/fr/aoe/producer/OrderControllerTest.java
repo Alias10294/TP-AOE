@@ -11,26 +11,32 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(OrderController.class)
-class OrderControllerTest {
-    @Autowired MockMvc mvc;
-    @MockitoBean OrderService service;
+class OrderControllerTest
+{
+  @Autowired
+  MockMvc mvc;
+  @MockitoBean
+  OrderService service;
 
-    @Test
-    void rejectsBlankCustomer() throws Exception {
-        mvc.perform(post("/orders").contentType("application/json")
-                .content("""
-                        {"customerId":"   ","amount":10.00}
-                        """)).andExpect(status().isBadRequest());
-        verifyNoInteractions(service);
-    }
+  @Test
+  void rejectsBlankCustomer() throws Exception
+  {
+    mvc.perform(post("/orders").contentType("application/json")
+        .content("""
+        {"customerId":"   ","amount":10.00}
+        """)).andExpect(status().isBadRequest());
+    verifyNoInteractions(service);
+  }
 
-    @Test
-    void rejectsInvalidAmount() throws Exception {
-        for (String amount : new String[]{"0", "-1", "1.001", "1000000000000", "null"}) {
-            mvc.perform(post("/orders").contentType("application/json")
-                    .content("{\"customerId\":\"client-1\",\"amount\":" + amount + "}"))
-                    .andExpect(status().isBadRequest());
-        }
-        verifyNoInteractions(service);
+  @Test
+  void rejectsInvalidAmount() throws Exception
+  {
+    for (String amount : new String[]{"0", "-1", "1.001", "1000000000000", "null"})
+    {
+      mvc.perform(post("/orders").contentType("application/json")
+          .content("{\"customerId\":\"client-1\",\"amount\":" + amount + "}"))
+          .andExpect(status().isBadRequest());
     }
+    verifyNoInteractions(service);
+  }
 }
