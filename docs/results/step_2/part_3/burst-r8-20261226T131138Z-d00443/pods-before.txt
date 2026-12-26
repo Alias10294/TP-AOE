@@ -1,0 +1,9 @@
+NAME                             READY   STATUS    RESTARTS      AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+ledger-worker-7c56d4dd5d-29q4p   1/1     Running   0             5m32s   10.244.0.34   minikube   <none>           <none>
+ledger-worker-7c56d4dd5d-86bdz   1/1     Running   0             23s     10.244.0.36   minikube   <none>           <none>
+ledger-worker-7c56d4dd5d-bzgwj   1/1     Running   2 (19m ago)   13h     10.244.0.27   minikube   <none>           <none>
+ledger-worker-7c56d4dd5d-dwfgn   1/1     Running   0             5m32s   10.244.0.33   minikube   <none>           <none>
+ledger-worker-7c56d4dd5d-fckdw   1/1     Running   0             9m11s   10.244.0.30   minikube   <none>           <none>
+ledger-worker-7c56d4dd5d-hjwz4   1/1     Running   0             9m11s   10.244.0.31   minikube   <none>           <none>
+ledger-worker-7c56d4dd5d-jz62n   1/1     Running   0             23s     10.244.0.35   minikube   <none>           <none>
+ledger-worker-7c56d4dd5d-xqtpc   1/1     Running   0             5m32s   10.244.0.32   minikube   <none>           <none>

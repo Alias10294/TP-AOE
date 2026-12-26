@@ -1,0 +1,2 @@
+NAME                             READY   STATUS    RESTARTS      AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+ledger-worker-7c56d4dd5d-bzgwj   1/1     Running   2 (37m ago)   13h   10.244.0.27   minikube   <none>           <none>

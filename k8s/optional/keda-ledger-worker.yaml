@@ -1,0 +1,25 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: ledger-worker-lag
+  namespace: event-scale-tp
+spec:
+  scaleTargetRef:
+    name: ledger-worker
+  pollingInterval: 5
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: kafka.event-scale-tp.svc.cluster.local:9092
+        consumerGroup: ledger-workers
+        topic: orders.created
+        lagThreshold: "150"
+        offsetResetPolicy: earliest
+        allowIdleConsumers: "false"

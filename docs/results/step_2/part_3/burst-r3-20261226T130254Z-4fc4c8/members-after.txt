@@ -1,0 +1,4 @@
+GROUP           CONSUMER-ID                                                    HOST            CLIENT-ID                 #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT   TARGET-EPOCH    TARGET-ASSIGNMENT   
+ledger-workers  consumer-ledger-workers-1-726c027e-8161-466a-a686-ebe0666a0a1d /10.244.0.31    consumer-ledger-workers-1 2               -               orders.created:2,3   -               -                   
+ledger-workers  consumer-ledger-workers-1-9f38dc08-514b-4078-a1d3-914595aa01e9 /10.244.0.30    consumer-ledger-workers-1 2               -               orders.created:4,5   -               -                   
+ledger-workers  consumer-ledger-workers-1-44a1f2d4-b0fb-4208-b23f-97e67c63e463 /10.244.0.27    consumer-ledger-workers-1 2               -               orders.created:0,1   -               -

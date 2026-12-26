@@ -1,0 +1,7 @@
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                                    HOST            CLIENT-ID
+ledger-workers  orders.created  2          902             902             0               consumer-ledger-workers-1-726c027e-8161-466a-a686-ebe0666a0a1d /10.244.0.31    consumer-ledger-workers-1
+ledger-workers  orders.created  1          900             900             0               consumer-ledger-workers-1-6691b8db-7c66-40e2-86f2-61eed358cd0d /10.244.0.33    consumer-ledger-workers-1
+ledger-workers  orders.created  3          900             900             0               consumer-ledger-workers-1-9f38dc08-514b-4078-a1d3-914595aa01e9 /10.244.0.30    consumer-ledger-workers-1
+ledger-workers  orders.created  5          900             900             0               consumer-ledger-workers-1-b4db19ad-aef4-4cb6-8c60-ff7dd25d4106 /10.244.0.34    consumer-ledger-workers-1
+ledger-workers  orders.created  0          900             900             0               consumer-ledger-workers-1-44a1f2d4-b0fb-4208-b23f-97e67c63e463 /10.244.0.27    consumer-ledger-workers-1
+ledger-workers  orders.created  4          901             901             0               consumer-ledger-workers-1-a6f5c790-c0e7-4c9b-8d4d-11e55aa0fa83 /10.244.0.32    consumer-ledger-workers-1

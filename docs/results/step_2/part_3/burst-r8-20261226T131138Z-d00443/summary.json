@@ -1,0 +1,22 @@
+{
+  "status": "pass",
+  "mode": "burst",
+  "run": "burst-r8-20261226T131138Z-d00443",
+  "initial_replicas": 8,
+  "final_replicas": 8,
+  "customer_prefix": "bench-d00443-20261226t131138z-",
+  "workers": "ledger-worker-7c56d4dd5d-86bdz|300\nledger-worker-7c56d4dd5d-bzgwj|300\nledger-worker-7c56d4dd5d-dwfgn|300\nledger-worker-7c56d4dd5d-fckdw|300\nledger-worker-7c56d4dd5d-hjwz4|300\nledger-worker-7c56d4dd5d-jz62n|300",
+  "partitions": "0|300\n1|300\n2|300\n3|300\n4|300\n5|300",
+  "scale_down_at_s": null,
+  "target_input_rate": null,
+  "count": 1800,
+  "send_seconds": 16.5,
+  "input_rate": 109.1,
+  "peak_lag": 1121,
+  "total_seconds": 59.9,
+  "drain_seconds": 43.4,
+  "effective_rate": 30.05,
+  "drain_rate": 29.02,
+  "max_assigned_consumers": 6,
+  "max_ready_replicas": 8
+}

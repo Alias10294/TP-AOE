@@ -1,0 +1,22 @@
+{
+  "status": "pass",
+  "mode": "autoscale",
+  "run": "autoscale-20261226T132823Z-4687bc",
+  "initial_replicas": 1,
+  "final_replicas": 1,
+  "customer_prefix": "bench-4687bc-20261226t132823z-",
+  "workers": "ledger-worker-7c56d4dd5d-bhxkh|244\nledger-worker-7c56d4dd5d-bzgwj|478\nledger-worker-7c56d4dd5d-cct2h|262\nledger-worker-7c56d4dd5d-x7zvv|243\nledger-worker-7c56d4dd5d-xr7fz|233\nledger-worker-7c56d4dd5d-z7fmm|340",
+  "partitions": "0|300\n1|300\n2|300\n3|300\n4|300\n5|300",
+  "scale_down_at_s": null,
+  "target_input_rate": null,
+  "count": 1800,
+  "send_seconds": 13.38,
+  "input_rate": 134.52,
+  "peak_lag": 1676,
+  "total_seconds": 94.96,
+  "drain_seconds": 81.58,
+  "effective_rate": 18.96,
+  "drain_rate": 23.17,
+  "max_assigned_consumers": 6,
+  "max_ready_replicas": 6
+}

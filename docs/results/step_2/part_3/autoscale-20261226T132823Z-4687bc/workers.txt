@@ -1,0 +1,6 @@
+ledger-worker-7c56d4dd5d-bhxkh|244
+ledger-worker-7c56d4dd5d-bzgwj|478
+ledger-worker-7c56d4dd5d-cct2h|262
+ledger-worker-7c56d4dd5d-x7zvv|243
+ledger-worker-7c56d4dd5d-xr7fz|233
+ledger-worker-7c56d4dd5d-z7fmm|340
