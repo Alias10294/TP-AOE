@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: event-scale-tp
+data:
+  POSTGRES_DB: ordersdb
+  DB_URL: jdbc:postgresql://postgres:5432/ordersdb
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  KAFKA_TOPIC: orders.created
+  KAFKA_GROUP_ID: ledger-workers
+  WORKER_DELAY_MS: "150"
+  KAFKA_ACK_TIMEOUT_MS: "15000"
